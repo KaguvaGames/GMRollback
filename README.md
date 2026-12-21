@@ -89,6 +89,11 @@ Yes, for small and middle-sized states. Measured in VM builds, microseconds:
 
 A frame at 60 fps has 16 667. In the worst moment the library loads once and plays and saves 8 frames, so 200 busy things cost about 3 ms by hand, 9 ms with fields, and too much with `rollnet_write_value`. A native library would not help much: the time goes into reading the game's own variables, which only GML can do.
 
+## Support
+
+GMRollback is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licence
 
 Free to use, also in games you sell: put "Uses GMRollback by Kaguva Games" in the credits. See [LICENSE](LICENSE) and [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt).
