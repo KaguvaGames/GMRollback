@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMRollback_udp",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMRollback_udp",
+  "parent":{"name":"GMRollback","path":"folders/GMRollback.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

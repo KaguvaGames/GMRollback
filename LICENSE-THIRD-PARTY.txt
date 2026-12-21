@@ -1,0 +1,18 @@
+GMRollback contains this work of others:
+
+- The demo's font picture (source/GMRollback_gml/fonts/fnt_ui) is made from Noto Sans,
+  Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic),
+  under the SIL Open Font License 1.1 (text: https://openfontlicense.org). The library itself doesn't need it.
+
+Ideas, no code:
+
+- GGPO by Tony Cannon (https://github.com/pond3r/ggpo, MIT License, Copyright (c) 2009-2019 GroundStorm Studios, LLC.)
+  is where this kind of rollback library comes from: the split into save, load and advance functions, input queues with
+  a delay and prediction, the frame advantage that both sides exchange to stay in step, the sync test, and "confirmed" as
+  the lowest frame that everybody has. GMRollback is written new in GML and has another packet format. No GGPO code is
+  included.
+- The random numbers follow P. L'Ecuyer, "Efficient and portable combined random number generators", Communications of the
+  ACM 31 (1988).
+
+GameMaker is a trademark of YoYo Games Ltd. GX.games is a trademark of Opera. This project isn't made or approved by YoYo
+Games, Opera or the authors of GGPO.

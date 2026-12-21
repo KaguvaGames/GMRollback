@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMRollback_math",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMRollback_math",
+  "parent":{"name":"GMRollback","path":"folders/GMRollback.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

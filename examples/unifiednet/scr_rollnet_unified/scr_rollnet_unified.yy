@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_rollnet_unified",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_rollnet_unified",
+  "parent":{
+    "name":"GameNetworkingSockets",
+    "path":"GameNetworkingSockets.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
