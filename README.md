@@ -65,6 +65,8 @@ The self-test has 46 parts: whole matches of 2, 3 and 4 devices in one program w
 | HTML5 (headless Edge) | 528 right, 0 wrong | browser with browser, and browser with the Windows program, through the relay: same checksums |
 | Android emulator (arm64, Android 15) | 531 right, 0 wrong | |
 | iOS simulator | 531 right, 0 wrong | |
+| iPhone 13 (real phone, 2026-12-22) | 531 right, 0 wrong | |
+| Pixel 9 (real phone, Android 17, 2026-12-22) | 531 right, 0 wrong | |
 
 **The Windows PC against the Mac**, over UDP on a home network, with 40 to 70 ms and 10% loss added each way: 1800 frames, 96 and 112 rollbacks, the same checksum on both.
 
@@ -72,7 +74,7 @@ Most simulated matches of the self-test also end with the same checksum on every
 
 The three matches of two programs run 1800 frames (30 s) each: on a good network; with 40 to 70 ms each way and 10% loss (ping 135 to 140 ms, about 120 rollbacks, at most 6 frames deep); and with 80 to 140 ms each way and 25% loss (ping 240 ms, at most 8 frames deep, the game waits about 120 times). The lag and loss are simulated in both programs, on top of the real network. In all of them both sides ended with the same checksum of the last state.
 
-**Never tried:** real phones; two programs on Linux, Android or iOS playing each other; a match over the internet between two homes; Steam; more than 4 players; YYC builds; GX.games; consoles; the relay behind `wss://`; a game with physics (GameMaker's built-in physics can't be saved, so it can't be used with rollback).
+**Never tried:** phones other than an iPhone 13 and a Pixel 9; two programs on Linux, Android or iOS playing each other, or two phones over a network (on the phones only the self-test ran, its UDP match inside the phone); a match over the internet between two homes; Steam; more than 4 players; YYC builds; GX.games; consoles; the relay behind `wss://`; a game with physics (GameMaker's built-in physics can't be saved, so it can't be used with rollback).
 
 ## Is GML fast enough?
 
