@@ -25,6 +25,19 @@ rollnet_update(session, read_input);        // in Step
 
 [Guide](docs/GUIDE.md): a complete small game, the rules for writing a game that can go back, every option, function and event. [Packets](docs/PROTOCOL.md). [Example for UnifiedNet](examples/unifiednet/README.md). [Notes for the next developer](docs/HANDOFF.md).
 
+## When to use it
+
+**A good choice for:**
+
+- Fighting and action games for 2 to 4 players where your own character must react at once, even with a slow connection.
+- Matches between computers, phones and browsers in the same game, over UDP, a relay or your own connection.
+
+**Better with something else:**
+
+- Games made for GX.games: GameMaker's own rollback saves the instances for you, and brings servers, rooms and invitations.
+- Turn-based or slow games: sending each move with GameMaker's network functions is much less work.
+- Games that use GameMaker's built-in physics, which can't be saved and replayed, or that change thousands of things each frame.
+
 ## GameMaker already has a rollback system. Why this one?
 
 GameMaker's own is good, and if your game is for GX.games, use it. We read its manual on 2026-12-20:
