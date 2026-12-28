@@ -11,6 +11,7 @@ rm -rf "${WORK:?}"; mkdir -p "$BIN" "$OUT" "$WORK/proj"; cp -R "$ROOT/source/GMR
 (cd "$WORK" && "$RT/bin/igor/osx/arm64/Igor" -j=4 "--project=$WORK/proj/$N.yyp" --config=Default "--rp=$RT" "--uf=$UF" "--cache=$WORK/cache" "--temp=$WORK/temp" \
     "--of=$BIN/game.ios" "--tf=$BIN/game.zip" -r=VM -- mac PackageZip > "$OUT/igor.log" 2>&1)
 [ -f "$BIN/assets/game.ios" ] || { echo "COMPILE FAILED"; grep -i error "$OUT/igor.log" | head -20; exit 1; }
+grep -q "Error : " "$OUT/igor.log" && { echo "COMPILE FAILED"; grep "Error : " "$OUT/igor.log" | head -20; exit 1; }
 cp "$BIN/assets/game.ios" "$BIN/game.ios"; DATA="$BIN/game.ios"
 find "$HOME/Library/Application Support" -maxdepth 2 -name 'gmrollback_autotest_*' -delete 2>/dev/null
 open -n -a "$RT/mac/YoYo Runner.app" --env GMROLLBACK_AUTOTEST=1 --stdout "$OUT/runner.log" --stderr "$OUT/runner.log" --args -game "$DATA"

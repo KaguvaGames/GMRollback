@@ -171,7 +171,7 @@ def gen_shaders():
   "$GMShader":"",
   "%%Name":"%s",
   "name":"%s",
-  "parent":{"name":"GMRollback","path":"folders/GMRollback.yy",},
+  "parent":{"name":"Scripts","path":"folders/Demo/Scripts.yy",},
   "resourceType":"GMShader",
   "resourceVersion":"2.0",
   "type":1,

@@ -27,8 +27,36 @@ function test_cases()
 		["spectators", t_spectators], ["too many spectators", t_spectators_full], ["spectated player leaves", t_spectate_leave],
 		["desync found", t_desync], ["sync test, good game", t_sync_good], ["sync test, forgotten value", t_sync_forgotten], ["sync test, random()", t_sync_random],
 		["other version", t_versions], ["restarted player", t_restart], ["anyone", t_anyone], ["number peers", t_number_peers], ["broken packets", t_garbage], ["effects once", t_once], ["wrong order of calls", t_order],
-		["speed", t_speed], ["real UDP", t_udp]
+		["robot boxing", t_boxing], ["speed", t_speed], ["real UDP", t_udp]
 	];
+}
+
+/// The demo's fight, with rollback and without it, on a bad network: it must be the fight that was played alone
+function t_boxing()
+{
+	var _script = boxing_script(3, 1500), _lab = new BoxingLab([false, true], { lag: 100, jitter: 40, loss: 0.1 }, _script), _plain = new BoxingGame(), i;
+	repeat (1300) _lab.update(1000 / 60);
+	var _seen = _lab.devices, _pushes = 0;
+	for (i = 0; i < 1300; i++) if (_script.keys[i][0] & (Key.Dash | BOX_BIG)) _pushes++;
+	t_ok(_pushes > 20 && _script.over > 0, "a real fight: " + string(_pushes) + " punches, knock-out at " + string(_script.over));
+	for (i = 0; i < 4; i++)
+	{
+		var _d = _seen[i], _n = rollnet_frame(_d.session), _what = (_d.rollback ? "rollback " : "waiting ") + string(i);
+		t_is(_d.desyncs, 0, _what + ": no desync");
+		t_ok(_n > (_d.rollback ? 1150 : 700), _what + ": got to frame " + string(_n));
+	}
+	// both have played on to another frame, so compare the blows and the energy at the frame both are sure of: play alone up to there
+	for (i = 1; i < 4; i += 2)
+	{
+		var _s = _seen[i].session, _to = rollnet_confirmed_frame(_s) + 1, _again = new BoxingGame(), _delay = rollnet_stats(_s).input_delay;
+		for (var _f = 0; _f < _to; _f++) _again.step(_f < _delay ? [0, 0] : _script.keys[_f]);
+		for (; _f < rollnet_frame(_s); _f++) _again.step([_s.__used[0][_f % 256], _s.__used[1][_f % 256]]);        // the guesses since then
+		t_is(string([_again.tick, _again.who[0].px, _again.who[1].px, _again.who[0].energy, _again.who[1].energy, _again.who[0].won]), string([_seen[i].game.tick, _seen[i].game.who[0].px, _seen[i].game.who[1].px, _seen[i].game.who[0].energy, _seen[i].game.who[1].energy, _seen[i].game.who[0].won]), "the same fight");
+	}
+	t_ok(_seen[2].late < 60 && _seen[0].late > 100, "a press counts after " + string(_seen[2].late) + " ms with rollback, " + string(_seen[0].late) + " ms without");
+	t_ok(_seen[2].frozen + _seen[3].frozen < _seen[0].frozen + _seen[1].frozen, "frozen: " + string(_seen[2].frozen) + " ms with rollback, " + string(_seen[0].frozen) + " ms without");
+	t_log("     boxing: press " + string(round(_seen[2].late)) + " / " + string(round(_seen[0].late)) + " ms, frozen " + string(round(_seen[2].frozen)) + " / " + string(round(_seen[0].frozen)) + " ms, rollbacks " + string(rollnet_stats(_seen[2].session, 1).rollbacks));
+	_lab.destroy();
 }
 
 function t_numbers()

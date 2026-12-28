@@ -211,9 +211,8 @@ rollnet_receive(session, _peer, _buffer, _size);              // _peer: the same
 
 Packets have at most 1100 bytes, usually about 50, and go out 60 times a second to each other player (about 3 KB/s each way). Send them **unreliable**: a late input is worthless and the next packet has it again. Over a reliable connection (WebSocket, TCP) it works too, but one lost piece delays everything behind it. The library doesn't encrypt; use your transport's encryption. The packets are described in [PROTOCOL.md](PROTOCOL.md).
 
-- **UDP** (`GMRollback_udp`): GameMaker's own sockets, on Windows, macOS, Linux, Android and iOS. Directly to an address: the same network, or a host whose port is open. It doesn't get through home routers by itself; for that use Steam, GameNetworkingSockets' P2P or a relay. On Android, GameMaker 2024.14 crashes at the first UDP socket of a *debuggable* build (its call to `AcquireMulticastLock` fails Android's extra checks); release builds are not checked, so test with those.
+- **UDP** (`GMRollback_udp`): GameMaker's own sockets, on Windows, macOS, Linux, Android and iOS. Directly to an address: the same network, or a host whose port is open. It doesn't get through home routers by itself; for that use Steam, WebRTC (GMWebRTC) or a relay. On Android, GameMaker 2024.14 crashes at the first UDP socket of a *debuggable* build (its call to `AcquireMulticastLock` fails Android's extra checks); release builds are not checked, so test with those.
 - **Relay** (`GMRollback_relay` and `tools/relay/relay.mjs`): WebSocket rooms, also for browsers, also between a browser and a program. `node relay.mjs 7790`. For a public game put it behind a web server with `wss://` and add your own player checks.
-- **UnifiedNet / GameNetworkingSockets**: [examples/unifiednet](../examples/unifiednet/README.md).
 - **Steam**: `steam_net_packet_send` with `steam_net_packet_type_unreliable` in `send`, the other's Steam id as the peer. We did not try it.
 
 ## 9. Finding desyncs

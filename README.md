@@ -4,10 +4,10 @@ Rollback netcode for GameMaker, in the style of GGPO, over any connection. Funct
 
 Your own character reacts at once, the others' inputs are guessed, and when a guess was wrong the game goes back a few frames and plays them again before anybody sees it. That is how good fighting games feel local with 100 ms of ping.
 
-![The lag lab: the same match on two devices with a bad network](docs/pictures/lag_lab.png)
+![Robot boxing: the same fight on the same bad connection, above without rollback and below with it](docs/pictures/boxing.jpg)
 
 - **Your game gives four functions** (save, load, step, send) and the inputs. The library does the rest: input delay, prediction, rollback and replay, confirmed frames, keeping the players in step.
-- **Any transport.** Ready to use: GameMaker's own UDP, and a WebSocket relay for browsers. An example for UnifiedNet / GameNetworkingSockets. Your own takes one function to send and one call to receive.
+- **Any transport.** Ready to use: GameMaker's own UDP, and a WebSocket relay for browsers. Your own takes one function to send and one call to receive.
 - **2 to 4 players tested**, up to 8 possible, several on one device, spectators who can come late.
 - **Finds the bugs that rollback is known for:** the sync test plays every frame again and names the value that came out differently; checksums find games that drift apart during a match.
 - **Players leave and connections break** without the others losing the match.
@@ -23,7 +23,7 @@ session = rollnet_create({
 rollnet_update(session, read_input);        // in Step
 ```
 
-[Guide](docs/GUIDE.md): a complete small game, the rules for writing a game that can go back, every option, function and event. [Packets](docs/PROTOCOL.md). [Example for UnifiedNet](examples/unifiednet/README.md). [Notes for the next developer](docs/HANDOFF.md).
+[Guide](docs/GUIDE.md): a complete small game, the rules for writing a game that can go back, every option, function and event. [Packets](docs/PROTOCOL.md). [Notes for the next developer](docs/HANDOFF.md).
 
 ## When to use it
 
@@ -45,7 +45,7 @@ GameMaker's own is good, and if your game is for GX.games, use it. We read its m
 | | GameMaker's `rollback_*` | GMRollback's `rollnet_*` |
 |---|---|---|
 | Plays online on | GX.games only. On another target, the manual's error list says "Multiplayer rollback is only supported in the operagx target" | every export with a connection: tested on Windows, macOS, Linux, HTML5, Android and iOS (see below) |
-| Servers | GX's own, nothing to set up | yours, or none: UDP, relay, GameNetworkingSockets, Steam... |
+| Servers | GX's own, nothing to set up | yours, or none: UDP, relay, Steam... |
 | Browsers | needs WebTransport. The manual lists Safari, Firefox and Internet Explorer on computers, and Chrome, Firefox and Safari on phones, as unsupported | WebSocket, which all of them have (we tested Edge) |
 | Players | up to 4 | up to 8 (2 to 4 tested) |
 | Finding each other | rooms, invitations by link, GX accounts, avatars, chat | not included: your lobby or matchmaker does it |
@@ -62,24 +62,28 @@ So YoYo's system does not cover games on Steam, phones, a site of your own or yo
 
 ## Try it
 
-Open `source/GMRollback_gml/GMRollback.yyp` and run it. **Lag lab** plays you against a computer player on two simulated devices at once, with buttons for lag, jitter and loss. **Sync test** has two mistakes to switch on, to see how they are found. **Host** and **Join** play over UDP port 7788, **Relay** through `node tools/relay/relay.mjs`.
+Open `source/GMRollback_gml/GMRollback.yyp` and run it. **Robot boxing** shows both players' screens and switches rollback on and off: without it a punch comes 167 ms after the button, with it 33 ms (100 to 140 ms each way, 10% of the packets lost). **Lag lab** plays you against a computer player on two simulated devices at once, with buttons for lag, jitter and loss. **Sync test** has two mistakes to switch on, to see how they are found. **Host** and **Join** play over UDP port 7788, **Relay** through `node tools/relay/relay.mjs`.
 
-The demo's game, *Spark Keeper*, is made for this: carry the spark for points, dash into the carrier to shake it loose.
+![The lag lab: the same match on two devices with a bad network](docs/pictures/lag_lab.png)
+
+The game of the other pages, *Spark Keeper*, is made for this: carry the spark for points, dash into the carrier to shake it loose.
 
 ## Tests
 
-The self-test has 46 parts: whole matches of 2, 3 and 4 devices in one program with a made-up network (up to 40% loss, 120 to 240 ms each way, doubled and reordered packets), leaving, broken links, frozen games, spectators, wrong versions, hundreds of damaged packets, the sync test, the state helpers, and a match over real UDP sockets. After every match all devices must have the same inputs, and the same state as a game that was played once from start to end without rollback.
+The self-test has 47 parts: whole matches of 2, 3 and 4 devices in one program with a made-up network (up to 40% loss, 120 to 240 ms each way, doubled and reordered packets), leaving, broken links, frozen games, spectators, wrong versions, hundreds of damaged packets, the sync test, the state helpers, and a match over real UDP sockets. After every match all devices must have the same inputs, and the same state as a game that was played once from start to end without rollback.
 
-| Where | Self-test (2026-12-20, runtime 2024.14.4.268, VM) | Two real programs |
+| Where | Self-test (runtime 2024.14.4.268, VM) | Two real programs |
 |---|---|---|
-| Windows 10 | 526 right, 0 wrong (one build earlier) | 3 matches over UDP: same checksums |
-| macOS (Mac mini, Apple silicon) | 531 right, 0 wrong | 3 matches over UDP: same checksums |
-| Linux (Ubuntu 24.04 VM) | 531 right, 0 wrong | |
-| HTML5 (headless Edge) | 528 right, 0 wrong | browser with browser, and browser with the Windows program, through the relay: same checksums |
-| Android emulator (arm64, Android 15) | 531 right, 0 wrong | |
-| iOS simulator | 531 right, 0 wrong | |
+| Windows 10 | 544 right, 0 wrong (2026-12-28) | 3 matches over UDP: same checksums |
+| macOS (Mac mini, Apple silicon) | 544 right, 0 wrong (2026-12-28) | 3 matches over UDP: same checksums |
+| Linux (Ubuntu 24.04 VM) | 531 right, 0 wrong (2026-12-20) | |
+| HTML5 (headless Edge) | 541 right, 0 wrong (2026-12-28) | browser with browser, and browser with the Windows program, through the relay: same checksums |
+| Android emulator (arm64, Android 15) | 531 right, 0 wrong (2026-12-20) | |
+| iOS simulator | 531 right, 0 wrong (2026-12-20) | |
 | iPhone 13 (real phone, 2026-12-22) | 531 right, 0 wrong | |
 | Pixel 9 (real phone, Android 17, 2026-12-22) | 531 right, 0 wrong | |
+
+The library is the same in all of these. Robot boxing and its checks came on 2026-12-28 and ran on Windows, macOS and HTML5.
 
 **The Windows PC against the Mac**, over UDP on a home network, with 40 to 70 ms and 10% loss added each way: 1800 frames, 96 and 112 rollbacks, the same checksum on both.
 
