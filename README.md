@@ -110,11 +110,11 @@ A frame at 60 fps has 16 667. In the worst moment the library loads once and pla
 
 ## Support
 
-GMRollback is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMRollback is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licence
 
-Free to use, also in games you sell: put "Uses GMRollback by Kaguva Games" in the credits. See [LICENSE](LICENSE) and [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt).
+Free to use, also in games you sell: put "Uses GMRollback by Kaguva" in the credits. See [LICENSE](LICENSE) and [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt).
 
 The design owes a lot to [GGPO](https://github.com/pond3r/ggpo) by Tony Cannon (MIT). GMRollback is written new in GML and contains no GGPO code. GameMaker is a trademark of YoYo Games Ltd.; this project isn't made or approved by YoYo Games or Opera.

@@ -1,5 +1,5 @@
 // GMRollback: rollback netcode for GameMaker, in plain GML, over any transport.
-// Copyright (c) 2026 Kaguva Games. See LICENSE. The guide is docs/GUIDE.md.
+// Copyright (c) 2026 Kaguva. See LICENSE. The guide is docs/GUIDE.md.
 //
 // The game gives four functions (save, load, step, send) and the inputs of its own players. The library sends the inputs to the
 // others, guesses the ones that have not arrived, and when a guess was wrong it loads an old state and plays the frames again.
