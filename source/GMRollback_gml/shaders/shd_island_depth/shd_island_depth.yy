@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_island_depth",
+  "name":"shd_island_depth",
+  "parent":{"name":"Scripts","path":"folders/Demo/Scripts.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

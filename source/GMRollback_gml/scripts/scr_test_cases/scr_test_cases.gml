@@ -27,7 +27,7 @@ function test_cases()
 		["spectators", t_spectators], ["too many spectators", t_spectators_full], ["spectated player leaves", t_spectate_leave],
 		["desync found", t_desync], ["sync test, good game", t_sync_good], ["sync test, forgotten value", t_sync_forgotten], ["sync test, random()", t_sync_random],
 		["other version", t_versions], ["restarted player", t_restart], ["anyone", t_anyone], ["number peers", t_number_peers], ["broken packets", t_garbage], ["effects once", t_once], ["wrong order of calls", t_order],
-		["robot boxing", t_boxing], ["speed", t_speed], ["real UDP", t_udp]
+		["robot boxing", t_boxing], ["spin island", t_island], ["speed", t_speed], ["real UDP", t_udp]
 	];
 }
 
@@ -58,6 +58,55 @@ function t_boxing()
 	t_log("     boxing: press " + string(round(_seen[2].late)) + " / " + string(round(_seen[0].late)) + " ms, frozen " + string(round(_seen[2].frozen)) + " / " + string(round(_seen[0].frozen)) + " ms, rollbacks " + string(rollnet_stats(_seen[2].session, 1).rollbacks));
 	_lab.destroy();
 }
+
+/// The island with four robots and 40 balls on two devices: the same game, also after the cable was out for a while, and played by the same buttons alone
+function t_island()
+{
+	var _lab = new IslandLab([false, true], { lag: 100, jitter: 40, loss: 0.1 }, 40), _d = _lab.devices, _sure = [[], [], [], []], i;
+	// plays on and writes down the buttons that can't change any more
+	var _play = method({ lab: _lab, d: _d, sure: _sure }, function(_times)
+	{
+		repeat (_times)
+		{
+			lab.update(1000 / 60);
+			for (var i = 0; i < 4; i++) for (var _f = array_length(sure[i]); _f <= rollnet_confirmed_frame(d[i].session); _f++) array_push(sure[i], island_inputs(d[i].session, _f));
+		}
+	});
+	_play(700);
+	for (i = 0; i < 4; i++)
+	{
+		t_is(_d[i].desyncs, 0, "island " + string(i) + ": no desync");
+		t_ok(rollnet_frame(_d[i].session) > (_d[i].rollback ? 600 : 350), "island " + string(i) + ": got to frame " + string(rollnet_frame(_d[i].session)));
+	}
+	var _falls = [0, 0];
+	for (i = 0; i < 4; i++) { _falls[0] += _d[0].game.who[i].falls; _falls[1] += _d[2].game.who[i].falls; }
+	t_ok(_d[2].frozen < _d[0].frozen, "frozen: " + string(round(_d[2].frozen)) + " ms with rollback, " + string(round(_d[0].frozen)) + " ms without");
+	t_log("     island: robots thrown off: " + string(_falls[1]) + " with rollback, " + string(_falls[0]) + " without; frozen " + string(round(_d[2].frozen)) + " / " + string(round(_d[0].frozen)) + " ms");
+	// the cable is out for a while
+	var _before = rollnet_frame(_d[2].session);
+	_lab.cut = true;
+	_play(100);
+	var _stuck = rollnet_frame(_d[2].session);
+	t_ok(_stuck - _before <= 24, "without the cable it plays on for " + string(_stuck - _before) + " frames and waits");
+	_lab.cut = false;
+	_play(200);
+	t_ok(rollnet_frame(_d[2].session) > _stuck + 120, "and goes on when it is back: " + string(rollnet_frame(_d[2].session) - _stuck) + " frames");
+	// each device against a game that is played once from start to end, without going back
+	for (i = 0; i < 4; i++)
+	{
+		t_is(_d[i].desyncs, 0, "island " + string(i) + ": still no desync");
+		var _s = _d[i].session, _again = new IslandGame(_lab.seed, 40), _n = array_length(_sure[i]), _one = buffer_create(4096, buffer_grow, 1), _two = buffer_create(4096, buffer_grow, 1), _f;
+		for (_f = 0; _f < _n; _f++) _again.step(_sure[i][_f]);
+		for (; _f < rollnet_frame(_s); _f++) _again.step(island_inputs(_s, _f));         // the guesses since then
+		_again.save(_one);
+		_d[i].game.save(_two);
+		t_ok(buffer_tell(_one) > 1900 && buffer_tell(_one) == buffer_tell(_two) && rollnet_checksum(_one, buffer_tell(_one)) == rollnet_checksum(_two, buffer_tell(_two)), "island " + string(i) + ": the same " + string(buffer_tell(_two)) + " bytes as a game without rollback, frame " + string(_f));
+		buffer_delete(_one);
+		buffer_delete(_two);
+	}
+	_lab.destroy();
+}
+function island_inputs(_s, _f) { return [_s.__used[0][_f % 256], _s.__used[1][_f % 256], _s.__used[2][_f % 256], _s.__used[3][_f % 256]]; }
 
 function t_numbers()
 {

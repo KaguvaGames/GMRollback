@@ -78,29 +78,38 @@ function BoxingView() constructor
 		middle = _first ? _m : lerp(middle, _m, 0.08);
 		far = _first ? _f : lerp(far, _f, 0.05);
 	}
-	static draw = function(_g, _x, _y, _w, _h, _pixels)
+	turned = 0;             // degrees the camera stands to the side
+	close = 1;              // smaller: nearer
+	/// _strips: drawn in parts, so that a large picture does not keep the graphics card busy for too long
+	static draw = function(_g, _x, _y, _w, _h, _pixels, _strips = 1)
 	{
 		follow(_g);
 		var _ph = max(8, round(_pixels * _h / _w));
 		if (surface_exists(canvas) && (surface_get_width(canvas) != _pixels || surface_get_height(canvas) != _ph)) surface_free(canvas);
 		if (!surface_exists(canvas)) canvas = surface_create(_pixels, _ph);
 		var _set = function(_name, _p, _at) { shader_set_uniform_f(shader_get_uniform(shd_boxing, _name), _p[_at], _p[_at + 1], _p[_at + 2], _p[_at + 3]); };
+		for (var _i = 0; _i < _strips; _i++)
+		{
+		var _a = _i / _strips, _b = (_i + 1) / _strips;
 		surface_set_target(canvas);
 		shader_set(shd_boxing);
-		_set("u_view", [_w / _h, tick / 60, middle, far * clamp(1.75 / (_w / _h), 1, 1.6)], 0);
+		shader_set_uniform_f(shader_get_uniform(shd_boxing, "u_turn"), dsin(turned), dcos(turned));
+		_set("u_view", [_w / _h, tick / 60, middle, far * clamp(1.75 / (_w / _h), 1, 1.6) * close], 0);
 		_set("u_hit", [_g.hit_x, _g.hit_y, min(1, _g.hit_t / 20), _g.hit_t < 20 ? _g.hit_hard : 0], 0);
 		_set("u_a_where", now[0], 0); _set("u_a_hands", now[0], 4); _set("u_a_state", now[0], 8); _set("u_a_head", now[0], 12);
 		_set("u_b_where", now[1], 0); _set("u_b_hands", now[1], 4); _set("u_b_state", now[1], 8); _set("u_b_head", now[1], 12);
 		gpu_set_blendenable(false);
 		draw_primitive_begin_texture(pr_trianglestrip, -1);
-		draw_vertex_texture(0, 0, 0, 0);
-		draw_vertex_texture(_pixels, 0, 1, 0);
-		draw_vertex_texture(0, _ph, 0, 1);
-		draw_vertex_texture(_pixels, _ph, 1, 1);
+		draw_vertex_texture(0, _ph * _a, 0, _a);
+		draw_vertex_texture(_pixels, _ph * _a, 1, _a);
+		draw_vertex_texture(0, _ph * _b, 0, _b);
+		draw_vertex_texture(_pixels, _ph * _b, 1, _b);
 		draw_primitive_end();
 		gpu_set_blendenable(true);
 		shader_reset();
 		surface_reset_target();
+		if (_strips > 1) surface_getpixel(canvas, 1, 1);
+		}
 		if (_x < -9000) return;             // only a measurement
 		gpu_set_tex_filter(true);
 		draw_surface_stretched(canvas, _x, _y, _w, _h);

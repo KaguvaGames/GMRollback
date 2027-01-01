@@ -3,6 +3,7 @@
 precision highp float;
 varying vec2 v_uv;
 uniform vec4 u_view;    // aspect, seconds, the camera's x, how far away it is
+uniform vec2 u_turn;    // sine and cosine of how far the camera stands to the side
 uniform vec4 u_hit;     // the last blow: x, height, age (0..1), how hard (0..1)
 // each robot: _where = x, height, lean, looks to (+1 right, -1 left); _hands = the two fists, forward and height each;
 // _state = steps, hurt (0..1), fallen (0..1), charged (0..1); _head = pushed back, eyes (0 fine, 1 hurt, 2 glad), squeezed, shield
@@ -228,7 +229,7 @@ vec3 shade(vec3 p, vec3 rd, float id, vec3 n) {
 void main() {
     vec2 s = (v_uv * 2.0 - 1.0) * vec2(u_view.x, -1.0);
     float kick = u_hit.w * (1.0 - u_hit.z) * (1.0 - u_hit.z) * 0.035;
-    vec3 ro = vec3(u_view.z + 0.25 * sin(u_view.y * 0.23), 1.55 + kick * sin(u_view.y * 60.0), u_view.w);
+    vec3 ro = vec3(u_view.z + 0.25 * sin(u_view.y * 0.23), 1.55 + kick * sin(u_view.y * 60.0), 0.0) + vec3(u_turn.x, 0.0, u_turn.y) * u_view.w;
     vec3 w = normalize(vec3(u_view.z, 1.22, 0.0) - ro);
     vec3 u = normalize(cross(w, vec3(0.0, 1.0, 0.0)));
     vec3 v = cross(u, w);

@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_island_sky",
+  "name":"shd_island_sky",
+  "parent":{"name":"Scripts","path":"folders/Demo/Scripts.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

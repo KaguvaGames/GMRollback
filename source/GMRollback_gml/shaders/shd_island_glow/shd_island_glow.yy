@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_island_glow",
+  "name":"shd_island_glow",
+  "parent":{"name":"Scripts","path":"folders/Demo/Scripts.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

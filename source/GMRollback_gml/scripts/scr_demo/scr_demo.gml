@@ -1,4 +1,4 @@
-// The demo: "Robot boxing" on two screens with and without rollback (scr_boxing), and "Spark Keeper" (scr_game) on one screen, against yourself with a bad network, in the sync test, and online.
+// The demo: "Spin island" on two devices (scr_island), "Robot boxing" on two screens with and without rollback (scr_boxing), and "Spark Keeper" (scr_game) on one screen, against yourself with a bad network, in the sync test, and online.
 //
 // A match here is a struct { game, session, udp, relay, ... } made by demo_match. Look at that function first: it is all a game has to do.
 
@@ -9,7 +9,9 @@ function demo_create()
 {
 	global.D = { page: "menu", matches: [], lines: [], lag: 60, jitter: 20, loss: 0.05, bug: 0, dialog: -1, dialog_for: "", address: "", taps: [], sounds: 0, flash: 0, shots: -1, stick: undefined, lab: undefined, rollback: true, film: undefined };
 	randomise();
-	if (environment_get_variable("GMROLLBACK_SHOW") != "") { global.D.film = new BoxingFilm(); return; }
+	var _film = os_browser == browser_not_a_browser ? environment_get_variable("GMROLLBACK_SHOW") : "";
+	if (_film == "1") { global.D.film = new BoxingFilm(); return; }
+	if (_film != "") { global.D.film = new IslandFilm(_film); return; }
 	if (ui_has_switch("shots") || game_setting("shots") == "1") global.D.shots = 0;
 	if (game_setting("page") != "") demo_open(game_setting("page"));
 }
@@ -69,6 +71,7 @@ function demo_open(_page)
 	switch (_page)
 	{
 		case "boxing": boxing_open(); break;
+		case "island": island_open(); break;
 		case "one": demo_match([ROLLNET_LOCAL, ROLLNET_LOCAL], undefined, { input_delay: 0 }); break;
 		case "lab":
 			// two devices inside this program. Their packets go straight to the other session, through the simulated network
@@ -125,6 +128,7 @@ function demo_close()
 	if (_D[$ "relay"] != undefined) { rollnet_relay_close(_D.relay); _D.relay = undefined; }
 	_D.matches = [];
 	if (_D.lab != undefined) { _D.lab.destroy(); _D.lab = undefined; }
+	island_close();
 }
 
 function demo_network()
@@ -182,7 +186,7 @@ function demo_step()
 {
 	var _D = global.D;
 	if (_D.film != undefined) return;
-	if (_D.lab != undefined) boxing_step();
+	if (_D.lab != undefined) { if (_D.page == "island") island_step(); else boxing_step(); }
 	for (var i = 0; i < array_length(_D.matches); i++)
 	{
 		var _m = _D.matches[i];
@@ -214,7 +218,9 @@ function demo_shots()
 	if (_D.shots == 1800) screen_save("gmrollback_shot_boxing_off.png");
 	if (_D.shots == 1810) { _D.bug = 1; demo_open("test"); }
 	if (_D.shots == 2000) screen_save("gmrollback_shot_test.png");
-	if (_D.shots == 2010) { demo_close(); show_debug_message("shots done"); game_end(); }
+	if (_D.shots == 2010) { _D.rollback = true; demo_open("island"); }
+	if (_D.shots == 2500) screen_save("gmrollback_shot_island.png");
+	if (_D.shots == 2510) { demo_close(); show_debug_message("shots done"); game_end(); }
 }
 
 function demo_async()
@@ -277,6 +283,7 @@ function demo_draw()
 
 	if (ui_button(_u * 0.6, _u * 0.5, _u * 5, _u * 1.9, "Back", #35506A)) { demo_close(); _D.page = "menu"; return; }
 	if (_D.page == "boxing") { boxing_draw(_ui); return; }
+	if (_D.page == "island") { island_draw(_ui); return; }
 	var _n = array_length(_D.matches), _top = _u * 3, _side = _w > _h;
 	if (_D.page == "lab" && _n == 2)
 	{
@@ -329,9 +336,9 @@ function demo_draw_menu(_ui)
 	ui_text(_w / 2, _y, "Spark Keeper", _u * 2.2, #FFF3B0, -1, fa_center);
 	_y += _u * 3.2;
 	_y += ui_text(_x, _y, "Carry the spark for points. Dash into the carrier to shake it loose. The demo of GMRollback.", _u * 0.9, #C8D3DF, _bw) + _u * 0.6;
-	var _rows = [["boxing", "Robot boxing: rollback on and off", #C77B30], ["lab", "Lag lab: play with a bad network", #35506A], ["one", "Two players on this keyboard", #35506A], ["test", "Sync test: find mistakes", #35506A], ["host", "Online: host on this device", #2E6A8E], ["join", "Online: join an address", #2E6A8E], ["relay", "Online: through a relay (browsers too)", #2E6A8E]];
-	var _bh = min(_u * 2.3, (_h - _y - _u * 2.5) / 7 - _u * 0.4);
-	for (var i = 0; i < 7; i++)
+	var _rows = [["island", "Spin island: two devices, one game", #1F8F55], ["boxing", "Robot boxing: rollback on and off", #C77B30], ["lab", "Lag lab: play with a bad network", #35506A], ["one", "Two players on this keyboard", #35506A], ["test", "Sync test: find mistakes", #35506A], ["host", "Online: host on this device", #2E6A8E], ["join", "Online: join an address", #2E6A8E], ["relay", "Online: through a relay (browsers too)", #2E6A8E]];
+	var _bh = min(_u * 2.3, (_h - _y - _u * 2.5) / 8 - _u * 0.4);
+	for (var i = 0; i < 8; i++)
 	{
 		if (ui_button(_x, _y, _bw, _bh, _rows[i][1], _rows[i][2]))
 		{

@@ -62,7 +62,9 @@ So YoYo's system does not cover games on Steam, phones, a site of your own or yo
 
 ## Try it
 
-Open `source/GMRollback_gml/GMRollback.yyp` and run it. **Robot boxing** shows both players' screens and switches rollback on and off: without it a punch comes 167 ms after the button, with it 33 ms (100 to 140 ms each way, 10% of the packets lost). **Lag lab** plays you against a computer player on two simulated devices at once, with buttons for lag, jitter and loss. **Sync test** has two mistakes to switch on, to see how they are found. **Host** and **Join** play over UDP port 7788, **Relay** through `node tools/relay/relay.mjs`.
+Open `source/GMRollback_gml/GMRollback.yyp` and run it. **Spin island** shows two devices at once, with the packets flying between them: four robots jump over a bar that turns faster and faster, with up to 120 balls. Switch rollback off, or pull the cable out and plug it in again. **Robot boxing** shows both players' screens and switches rollback on and off: without it a punch comes 167 ms after the button, with it 33 ms (100 to 140 ms each way, 10% of the packets lost). **Lag lab** plays you against a computer player on two simulated devices at once, with buttons for lag, jitter and loss. **Sync test** has two mistakes to switch on, to see how they are found. **Host** and **Join** play over UDP port 7788, **Relay** through `node tools/relay/relay.mjs`.
+
+![Spin island: two devices, one game, and the packets on their way between them](docs/pictures/island.jpg)
 
 ![The lag lab: the same match on two devices with a bad network](docs/pictures/lag_lab.png)
 
@@ -70,20 +72,20 @@ The game of the other pages, *Spark Keeper*, is made for this: carry the spark f
 
 ## Tests
 
-The self-test has 47 parts: whole matches of 2, 3 and 4 devices in one program with a made-up network (up to 40% loss, 120 to 240 ms each way, doubled and reordered packets), leaving, broken links, frozen games, spectators, wrong versions, hundreds of damaged packets, the sync test, the state helpers, and a match over real UDP sockets. After every match all devices must have the same inputs, and the same state as a game that was played once from start to end without rollback.
+The self-test has 48 parts: whole matches of 2, 3 and 4 devices in one program with a made-up network (up to 40% loss, 120 to 240 ms each way, doubled and reordered packets), leaving, broken links, frozen games, spectators, wrong versions, hundreds of damaged packets, the sync test, the state helpers, and a match over real UDP sockets. After every match all devices must have the same inputs, and the same state as a game that was played once from start to end without rollback.
 
 | Where | Self-test (runtime 2024.14.4.268, VM) | Two real programs |
 |---|---|---|
-| Windows 10 | 544 right, 0 wrong (2026-12-28) | 3 matches over UDP: same checksums |
-| macOS (Mac mini, Apple silicon) | 544 right, 0 wrong (2026-12-28) | 3 matches over UDP: same checksums |
-| Linux (Ubuntu 24.04 VM) | 531 right, 0 wrong (2026-12-20) | |
-| HTML5 (headless Edge) | 541 right, 0 wrong (2026-12-28) | browser with browser, and browser with the Windows program, through the relay: same checksums |
+| Windows 10 | 563 right, 0 wrong (2027-01-01) | 3 matches over UDP: same checksums |
+| macOS (Mac mini, Apple silicon) | 563 right, 0 wrong (2027-01-01) | 3 matches over UDP: same checksums |
+| Linux (Ubuntu 24.04 VM) | 563 right, 0 wrong (2027-01-01) | |
+| HTML5 (headless Edge) | 560 right, 0 wrong (2027-01-01) | browser with browser, and browser with the Windows program, through the relay: same checksums |
 | Android emulator (arm64, Android 15) | 531 right, 0 wrong (2026-12-20) | |
 | iOS simulator | 531 right, 0 wrong (2026-12-20) | |
 | iPhone 13 (real phone, 2026-12-22) | 531 right, 0 wrong | |
 | Pixel 9 (real phone, Android 17, 2026-12-22) | 531 right, 0 wrong | |
 
-The library is the same in all of these. Robot boxing and its checks came on 2026-12-28 and ran on Windows, macOS and HTML5.
+The library is the same in all of these. Robot boxing (2026-12-28) and Spin island (2027-01-01) and their checks ran on Windows, macOS, Linux and HTML5, not yet on phones.
 
 **The Windows PC against the Mac**, over UDP on a home network, with 40 to 70 ms and 10% loss added each way: 1800 frames, 96 and 112 rollbacks, the same checksum on both.
 
